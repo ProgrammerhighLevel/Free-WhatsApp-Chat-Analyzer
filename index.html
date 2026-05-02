@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Chat Analyzer Ultra</title>
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="javascript/script.js" defer></script>
+</head>
+<body>
+  <div class="noise"></div>
+  <div class="orb orb-a"></div>
+  <div class="orb orb-b"></div>
+  <div class="orb orb-c"></div>
+
+  <header class="hero">
+    <nav class="topbar">
+      <a class="brand" href="#top" aria-label="Startseite">
+        <span class="brand-mark">WA</span>
+        <span>Chat Analyzer <strong>Ultra</strong></span>
+      </a>
+      <div class="topbar-pills">
+        <span class="pill">🔒 100% lokal</span>
+        <span class="pill">⚡ ohne Server</span>
+      </div>
+    </nav>
+
+    <section class="hero-grid" id="top">
+      <div class="hero-copy glass-card">
+        <p class="eyebrow">WhatsApp .txt → Statistik-Dashboard</p>
+        <h1>Mach deinen Chat messbar.</h1>
+        <p class="hero-text">
+          Lade einen WhatsApp-Export hoch und bekomme Diagramme, Sprachwolke, Wörter pro Person,
+          Antwortzeiten, Heatmaps, Top-Tage, Emojis, Links, Sessions und extrem viele Mathe-Stats.
+        </p>
+
+        <div class="upload-panel" id="dropZone">
+          <input id="fileInput" type="file" accept=".txt,text/plain" hidden />
+          <button class="primary-btn" id="uploadButton" type="button">📄 WhatsApp-Datei hochladen</button>
+          <p id="uploadText">oder .txt-Datei hier reinziehen</p>
+        </div>
+
+        <div class="action-row">
+          <button class="ghost-btn" id="demoButton" type="button">✨ Demo laden</button>
+          <button class="ghost-btn" id="resetButton" type="button">🧹 Reset</button>
+        </div>
+      </div>
+
+      <aside class="hero-preview glass-card">
+        <div class="phone-card">
+          <div class="phone-header">
+            <span></span><span></span><span></span>
+          </div>
+          <div class="phone-chat">
+            <div class="mini-bubble other">Wie viele Nachrichten haben wir?</div>
+            <div class="mini-bubble own">Warte, ich rechne alles aus 😭</div>
+            <div class="mini-chart"><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="mini-bubble own small">Peak: 23 Uhr · Top-Wort: haha</div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </header>
+
+  <main class="dashboard is-hidden" id="dashboard">
+    <section class="glass-card section intro-section">
+      <div class="section-title-row">
+        <div>
+          <p class="eyebrow">Übersicht</p>
+          <h2 id="chatTitle">Noch keine Datei geladen</h2>
+          <p class="muted" id="chatInfo">Lade eine WhatsApp-.txt-Datei hoch.</p>
+        </div>
+        <div class="export-actions">
+          <button class="small-btn" id="exportJsonButton" type="button">JSON</button>
+          <button class="small-btn" id="exportCsvButton" type="button">CSV</button>
+        </div>
+      </div>
+      <div class="metric-grid" id="metricGrid"></div>
+    </section>
+
+    <section class="glass-card section filters-section">
+      <div class="section-title-row compact">
+        <div>
+          <p class="eyebrow">Filter</p>
+          <h2>Analyse eingrenzen</h2>
+        </div>
+        <button class="small-btn" id="clearFiltersButton" type="button">Filter zurücksetzen</button>
+      </div>
+      <div class="filters-grid">
+        <label>Person<select id="personFilter"></select></label>
+        <label>Von<input id="fromDate" type="date" /></label>
+        <label>Bis<input id="toDate" type="date" /></label>
+        <label>Suche<input id="searchInput" type="search" placeholder="z. B. Mathe, haha, Link..." /></label>
+      </div>
+    </section>
+
+    <section class="analytics-layout">
+      <article class="glass-card section chart-card chart-card-wide">
+        <div class="section-title-row compact">
+          <div>
+            <p class="eyebrow">Interaktives Kurvendiagramm</p>
+            <h2>Aktivität pro Tag</h2>
+          </div>
+          <div class="chart-controls">
+            <label class="inline-select">Wert
+              <select id="dailyMetricSelect">
+                <option value="messages">Nachrichten</option>
+                <option value="words">Wörter</option>
+                <option value="characters">Zeichen</option>
+                <option value="uniqueWords">Unique Wörter</option>
+              </select>
+            </label>
+          </div>
+        </div>
+        <div class="chart-wrap tall" id="dailyChart"></div>
+        <div class="chart-footnote">Mit der Maus über die Kurve gehen → exakte Werte. Die Linie geht jetzt direkt durch jeden echten Punkt.</div>
+      </article>
+
+      <article class="glass-card section chart-card">
+        <div class="section-title-row compact">
+          <div><p class="eyebrow">Uhrzeit</p><h2>Nachrichten pro Stunde</h2></div>
+        </div>
+        <div class="chart-wrap" id="hourChart"></div>
+      </article>
+
+      <article class="glass-card section chart-card">
+        <div class="section-title-row compact">
+          <div><p class="eyebrow">Monate</p><h2>Nachrichten pro Monat</h2></div>
+        </div>
+        <div class="chart-wrap" id="monthChart"></div>
+      </article>
+
+      <article class="glass-card section chart-card">
+        <div class="section-title-row compact">
+          <div><p class="eyebrow">Wochentage</p><h2>Aktivität nach Wochentag</h2></div>
+        </div>
+        <div class="chart-wrap" id="weekdayChart"></div>
+      </article>
+
+      <article class="glass-card section chart-card">
+        <div class="section-title-row compact">
+          <div><p class="eyebrow">15-Minuten-Slots</p><h2>Tagesrhythmus ultra genau</h2></div>
+        </div>
+        <div class="chart-wrap" id="quarterHourChart"></div>
+      </article>
+
+      <article class="glass-card section chart-card chart-card-wide">
+        <div class="section-title-row compact">
+          <div><p class="eyebrow">Heatmap</p><h2>Wochentag × Uhrzeit</h2></div>
+        </div>
+        <div class="heatmap-shell" id="heatmap"></div>
+      </article>
+
+      <article class="glass-card section chart-card">
+        <div class="section-title-row compact">
+          <div><p class="eyebrow">Länge</p><h2>Nachrichtenlänge</h2></div>
+        </div>
+        <div class="chart-wrap" id="lengthChart"></div>
+      </article>
+
+      <article class="glass-card section chart-card">
+        <div class="section-title-row compact">
+          <div><p class="eyebrow">Kumulativ</p><h2>Chat-Wachstum</h2></div>
+        </div>
+        <div class="chart-wrap" id="cumulativeChart"></div>
+      </article>
+    </section>
+
+    <section class="split-layout">
+      <article class="glass-card section">
+        <div class="section-title-row compact">
+          <div><p class="eyebrow">Personen</p><h2>Vergleich pro Person</h2></div>
+        </div>
+        <div id="personStats" class="person-stats"></div>
+      </article>
+
+      <article class="glass-card section">
+        <div class="section-title-row compact">
+          <div><p class="eyebrow">Wörter</p><h2>Sprachwolke</h2></div>
+        </div>
+        <div class="word-cloud" id="wordCloud"></div>
+      </article>
+    </section>
+
+    <section class="glass-card section">
+      <div class="section-title-row compact">
+        <div><p class="eyebrow">Deep Stats</p><h2>Tabellen & Mathe</h2></div>
+      </div>
+      <div class="tabs" id="tabs">
+        <button class="tab active" data-tab="topWords" type="button">Top-Wörter</button>
+        <button class="tab" data-tab="phrases" type="button">2er-Phrasen</button>
+        <button class="tab" data-tab="responseTimes" type="button">Antwortzeiten</button>
+        <button class="tab" data-tab="topDays" type="button">Top-Tage</button>
+        <button class="tab" data-tab="longestMessages" type="button">Längste</button>
+        <button class="tab" data-tab="emojiStats" type="button">Emojis</button>
+        <button class="tab" data-tab="extraStats" type="button">Extra-Mathe</button>
+      </div>
+      <div id="tabContent" class="tab-content"></div>
+    </section>
+
+    <section class="glass-card section chat-section">
+      <div class="section-title-row compact">
+        <div><p class="eyebrow">Vorschau</p><h2>Chat-Auszug</h2></div>
+        <span class="muted" id="chatPreviewInfo"></span>
+      </div>
+      <div class="chat-window" id="chatMessages"></div>
+    </section>
+  </main>
+
+  <div class="tooltip" id="globalTooltip" role="status"></div>
+  <div class="toast" id="toast"></div>
+</body>
+</html>
